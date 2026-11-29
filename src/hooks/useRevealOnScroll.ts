@@ -2,9 +2,6 @@ import { useEffect } from 'react';
 
 export function useRevealOnScroll() {
   useEffect(() => {
-    const targets = document.querySelectorAll<HTMLElement>('.reveal-clip, .reveal-up');
-    if (targets.length === 0) return;
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -14,11 +11,31 @@ export function useRevealOnScroll() {
           }
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -28px 0px' }
     );
 
-    targets.forEach((el) => observer.observe(el));
+    const observeAll = (root: ParentNode = document) => {
+      root.querySelectorAll<HTMLElement>('.reveal-clip:not(.is-visible), .reveal-up:not(.is-visible)').forEach((el) => {
+        observer.observe(el);
+      });
+    };
 
-    return () => observer.disconnect();
+    observeAll();
+
+    // Automatically observe sections mounted via React.lazy/Suspense
+    const mo = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.addedNodes.length > 0) {
+          observeAll();
+          break;
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mo.disconnect();
+      observer.disconnect();
+    };
   }, []);
 }

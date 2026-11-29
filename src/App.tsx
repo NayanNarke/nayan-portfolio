@@ -1,26 +1,49 @@
-import { useCallback, useEffect, useState } from 'react';
-import { BeyondTechSection } from './components/BeyondTechSection';
-import { ContactSection } from './components/ContactSection';
-import { CookieBanner } from './components/CookieBanner';
-import { CreativeLabSection } from './components/CreativeLabSection';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { CustomCursor } from './components/CustomCursor';
 import { Footer } from './components/Footer';
-import { IdentityHorizontal } from './components/IdentityHorizontal';
-import {
-  NotFoundPage,
-  PrivacyPolicyPage,
-  TermsConditionsPage,
-} from './components/LegalAndStatusPages';
 import { Navbar, type AppRoute } from './components/Navbar';
-import { ProjectsShowcase } from './components/ProjectsShowcase';
 import { ScrollSequenceHero } from './components/ScrollSequenceHero';
-import { ServicesShowcase } from './components/ServicesShowcase';
-import { SkillsMarquee } from './components/SkillsMarquee';
-import { SocialSection } from './components/SocialSection';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { scrollToTarget, useLenisScroll } from './hooks/useLenisScroll';
-
 import { useRevealOnScroll } from './hooks/useRevealOnScroll';
+
+// Lazy-load below-the-fold WebGL & interactive sections so Three.js (~535 KB) does not block initial Hero paint
+const IdentityHorizontal = lazy(() =>
+  import('./components/IdentityHorizontal').then((m) => ({ default: m.IdentityHorizontal }))
+);
+const ServicesShowcase = lazy(() =>
+  import('./components/ServicesShowcase').then((m) => ({ default: m.ServicesShowcase }))
+);
+const ProjectsShowcase = lazy(() =>
+  import('./components/ProjectsShowcase').then((m) => ({ default: m.ProjectsShowcase }))
+);
+const SkillsMarquee = lazy(() =>
+  import('./components/SkillsMarquee').then((m) => ({ default: m.SkillsMarquee }))
+);
+const CreativeLabSection = lazy(() =>
+  import('./components/CreativeLabSection').then((m) => ({ default: m.CreativeLabSection }))
+);
+const BeyondTechSection = lazy(() =>
+  import('./components/BeyondTechSection').then((m) => ({ default: m.BeyondTechSection }))
+);
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
+);
+const SocialSection = lazy(() =>
+  import('./components/SocialSection').then((m) => ({ default: m.SocialSection }))
+);
+const CookieBanner = lazy(() =>
+  import('./components/CookieBanner').then((m) => ({ default: m.CookieBanner }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./components/LegalAndStatusPages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsConditionsPage = lazy(() =>
+  import('./components/LegalAndStatusPages').then((m) => ({ default: m.TermsConditionsPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./components/LegalAndStatusPages').then((m) => ({ default: m.NotFoundPage }))
+);
 
 function resolveRoute(pathname: string): AppRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -91,20 +114,24 @@ export function App() {
         <>
           <HomeMeta />
           <ScrollSequenceHero />
-          <IdentityHorizontal />
-          <ServicesShowcase />
-          <ProjectsShowcase />
-          <SkillsMarquee />
-          <CreativeLabSection />
-          <BeyondTechSection />
-          <ContactSection />
-          <SocialSection />
+          <Suspense fallback={<div className="min-h-screen bg-[#0D0D0C]" />}>
+            <IdentityHorizontal />
+            <ServicesShowcase />
+            <ProjectsShowcase />
+            <SkillsMarquee />
+            <CreativeLabSection />
+            <BeyondTechSection />
+            <ContactSection />
+            <SocialSection />
+          </Suspense>
         </>
       )}
 
-      {route === '/privacy' && <PrivacyPolicyPage onNavigate={navigate} />}
-      {route === '/terms' && <TermsConditionsPage onNavigate={navigate} />}
-      {route === '/404' && <NotFoundPage onNavigate={navigate} />}
+      <Suspense fallback={<div className="min-h-[60vh] bg-[#0D0D0C]" />}>
+        {route === '/privacy' && <PrivacyPolicyPage onNavigate={navigate} />}
+        {route === '/terms' && <TermsConditionsPage onNavigate={navigate} />}
+        {route === '/404' && <NotFoundPage onNavigate={navigate} />}
+      </Suspense>
 
       <Footer
         route={route}
@@ -112,11 +139,13 @@ export function App() {
         onOpenCookieSettings={() => setCookieSettingsOpen(true)}
       />
 
-      <CookieBanner
-        onNavigateLegal={(path) => navigate(path)}
-        forceOpen={cookieSettingsOpen}
-        onCloseForceOpen={() => setCookieSettingsOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <CookieBanner
+          onNavigateLegal={(path) => navigate(path)}
+          forceOpen={cookieSettingsOpen}
+          onCloseForceOpen={() => setCookieSettingsOpen(false)}
+        />
+      </Suspense>
     </main>
   );
 }

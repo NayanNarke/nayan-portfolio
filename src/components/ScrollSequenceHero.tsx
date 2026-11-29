@@ -71,6 +71,7 @@ export function ScrollSequenceHero() {
     let lastDrawnFrame = -1;
     let forceRedraw = true;
     let currentScrollY = window.scrollY;
+    let inView = true;
 
     const measureLayout = () => {
       const section = sectionRef.current;
@@ -81,7 +82,7 @@ export function ScrollSequenceHero() {
       sectionTop = rect.top + window.scrollY;
       sectionScrollable = Math.max(1, section.offsetHeight - window.innerHeight);
 
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvasW = canvas.clientWidth || window.innerWidth;
       canvasH = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.round(canvasW * dpr);
@@ -205,7 +206,9 @@ export function ScrollSequenceHero() {
         }
       };
 
-      await Promise.all(Array.from({ length: 6 }, () => worker()));
+      const workerCount =
+        typeof navigator !== 'undefined' && navigator.hardwareConcurrency <= 4 ? 3 : 5;
+      await Promise.all(Array.from({ length: workerCount }, () => worker()));
     };
 
     const safetyTimer = window.setTimeout(() => {
@@ -225,6 +228,10 @@ export function ScrollSequenceHero() {
     ];
 
     const renderLoop = (now: number) => {
+      if (!inView || cancelled) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(renderLoop);
       const dt = Math.min((now - prevNow) / 1000, 0.05);
       prevNow = now;
@@ -300,10 +307,24 @@ export function ScrollSequenceHero() {
     updateTargetFromScroll(currentScrollY);
     rafId = requestAnimationFrame(renderLoop);
 
+    const viewObserver = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && rafId === 0 && !cancelled) {
+          prevNow = performance.now();
+          forceRedraw = true;
+          rafId = requestAnimationFrame(renderLoop);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    if (sectionRef.current) viewObserver.observe(sectionRef.current);
+
     return () => {
       cancelled = true;
       window.clearTimeout(safetyTimer);
       cancelAnimationFrame(rafId);
+      viewObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener('resize', measureLayout);
       unsubScroll();

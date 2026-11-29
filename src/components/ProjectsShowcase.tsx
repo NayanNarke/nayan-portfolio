@@ -13,8 +13,15 @@ export function ProjectsShowcase() {
   const portalRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const listWrapRef = useRef<HTMLDivElement>(null);
+  const hoveredRef = useRef<number | null>(null);
+  const wakePortalRef = useRef<(() => void) | null>(null);
 
-  // Smooth spring physics for floating hover image portal
+  useEffect(() => {
+    hoveredRef.current = hoveredIdx;
+    wakePortalRef.current?.();
+  }, [hoveredIdx]);
+
+  // Smooth spring physics for floating hover image portal (idles at 0 CPU when hidden)
   useEffect(() => {
     const isFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!isFine) return;
@@ -25,8 +32,9 @@ export function ProjectsShowcase() {
     let curY = targetY;
     let prevX = targetX;
     let tiltDeg = 0;
-    let scale = 0.72;
-    let targetScale = 0;
+    let scale = 0;
+    let rafId = 0;
+    let prevNow = performance.now();
 
     const onMove = (e: PointerEvent) => {
       targetX = e.clientX;
@@ -34,11 +42,7 @@ export function ProjectsShowcase() {
     };
     window.addEventListener('pointermove', onMove, { passive: true });
 
-    let rafId = 0;
-    let prevNow = performance.now();
-
     const tick = (now: number) => {
-      rafId = requestAnimationFrame(tick);
       const dt = Math.min((now - prevNow) / 1000, 0.04);
       prevNow = now;
 
@@ -53,7 +57,8 @@ export function ProjectsShowcase() {
       const targetTilt = Math.max(-7, Math.min(7, vx * 0.0045));
       tiltDeg += (targetTilt - tiltDeg) * (1 - Math.exp(-9 * dt));
 
-      targetScale = hoveredIdx !== null ? 1 : 0;
+      const activeIdx = hoveredRef.current;
+      const targetScale = activeIdx !== null ? 1 : 0;
       scale += (targetScale - scale) * easeScale;
 
       const portal = portalRef.current;
@@ -61,30 +66,38 @@ export function ProjectsShowcase() {
         if (scale < 0.02 && targetScale === 0) {
           portal.style.opacity = '0';
           portal.style.visibility = 'hidden';
-        } else {
-          portal.style.visibility = 'visible';
-          portal.style.opacity = String(Math.min(1, scale * 1.15));
-          // Position slightly offset right/up or centered around pointer, clamped cleanly inside viewport
-          const halfW = 240;
-          const halfH = 135;
-          const clampedX = Math.max(halfW + 24, Math.min(window.innerWidth - halfW - 24, curX));
-          const clampedY = Math.max(halfH + 84, Math.min(window.innerHeight - halfH - 24, curY));
-          portal.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)}) rotate(${tiltDeg.toFixed(2)}deg)`;
+          rafId = 0;
+          return;
         }
+        portal.style.visibility = 'visible';
+        portal.style.opacity = String(Math.min(1, scale * 1.15));
+        const halfW = 240;
+        const halfH = 135;
+        const clampedX = Math.max(halfW + 24, Math.min(window.innerWidth - halfW - 24, curX));
+        const clampedY = Math.max(halfH + 84, Math.min(window.innerHeight - halfH - 24, curY));
+        portal.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)}) rotate(${tiltDeg.toFixed(2)}deg)`;
       }
 
-      if (trackRef.current && hoveredIdx !== null) {
-        trackRef.current.style.transform = `translate3d(0, -${hoveredIdx * 100}%, 0)`;
+      if (trackRef.current && activeIdx !== null) {
+        trackRef.current.style.transform = `translate3d(0, -${activeIdx * 100}%, 0)`;
       }
+
+      rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    wakePortalRef.current = () => {
+      if (rafId === 0) {
+        prevNow = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
     return () => {
-      cancelAnimationFrame(rafId);
+      wakePortalRef.current = null;
+      if (rafId !== 0) cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
     };
-  }, [hoveredIdx]);
+  }, []);
 
   // Lock background scroll & handle Escape while Case Study curtain is open
   useEffect(() => {
