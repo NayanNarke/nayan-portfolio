@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Clash Display", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bone: #EAE8E3;
+  --color-ink: #0D0D0C;
+  --color-saffron: #D95D24;
+  --color-gold: #E5A03D;
+  --color-stone: #7A756D;
+}
+
+@layer base {
+  html {
+    background-color: #0D0D0C;
+    color: #EAE8E3;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Editorial Film Grain Overlay (CSS SVG data URI — 0 network cost) */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Precision cursor: hide native cursor on desktop fine pointers only when custom cursor mounts */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [data-cursor] {
+    cursor: none !important;
+  }
+}
+
+/* Kinetic split-text vertical roll */
+.text-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.text-roll-inner {
+  display: block;
+  transition: transform 0.48s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.group:hover .text-roll-inner,
+.text-roll:hover .text-roll-inner {
+  transform: translate3d(0, -100%, 0);
+}
+
+/* Scroll cue & subtle kinetic motion */
+@keyframes scrollCue {
+  0% {
+    transform: translate3d(0, -8px, 0);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 14px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes subtlePulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-scroll-cue {
+  animation: scrollCue 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-subtle-pulse {
+  animation: subtlePulse 3.2s ease-in-out infinite;
+}
+
+.animate-eq-1 {
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+.animate-eq-2 {
+  animation: eqBounce 0.7s ease-in-out 0.15s infinite;
+}
+.animate-eq-3 {
+  animation: eqBounce 1.05s ease-in-out 0.3s infinite;
+}
+.animate-eq-4 {
+  animation: eqBounce 0.8s ease-in-out 0.45s infinite;
+}
+
+/* Editorial clip-path reveal on scroll */
+.reveal-clip {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-clip.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D0C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C2A27;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D95D24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-cue,
+  .animate-subtle-pulse {
+    animation: none !important;
+  }
+  .text-roll-inner {
+    transition: none !important;
+  }
+}

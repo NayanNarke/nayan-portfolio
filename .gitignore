@@ -1,0 +1,16 @@
+# Dependencies & Build Output
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+
+# macOS / Editor
+.DS_Store
+*.tsbuildinfo
+
+# Raw unoptimized split frames (web-optimized WebPs live in public/frames/)
+lv_0_20261125215814-ezgif-split/
+lv_0_20261125215814-ezgif-split.zip
