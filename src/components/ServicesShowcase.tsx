@@ -131,7 +131,7 @@ export function ServicesShowcase() {
             <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-[#D95D24] mb-3">
               02 // WHAT I DO — THE 9-DISCIPLINE SYSTEM
             </p>
-            <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.03em] leading-[0.92]">
+            <h2 data-split data-velocity className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.03em] leading-[0.92]">
               Anatomy of a{' '}
               <span className="font-serif italic font-normal text-[#D95D24]">
                 complete build.

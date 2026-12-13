@@ -368,7 +368,13 @@ export function ScrollSequenceHero() {
               <p className="font-mono text-[10px] tracking-[0.28em] uppercase text-[#0D0D0C]/55 mb-3">
                 {HERO_BEATS[0].eyebrow}
               </p>
-              <h1 className="font-display text-5xl sm:text-7xl lg:text-[6.2rem] font-semibold tracking-[-0.035em] text-[#0D0D0C] leading-[0.88]">
+              <h1
+                data-split="manual"
+                style={{ ['--d' as string]: '0ms' }}
+                className={`hero-title font-display text-5xl sm:text-7xl lg:text-[6.2rem] font-semibold tracking-[-0.035em] text-[#0D0D0C] leading-[0.88] ${
+                  ready ? 'is-split-in' : ''
+                }`}
+              >
                 {HERO_BEATS[0].titleLead}
                 <br />
                 <span className="font-serif italic font-normal text-[#D95D24]">
@@ -519,6 +525,21 @@ export function ScrollSequenceHero() {
           </div>
 
           <div className="my-auto">
+            <div className="mb-4 flex overflow-hidden font-display text-2xl md:text-4xl font-semibold tracking-tight" aria-label="Nayan Narke">
+              {'NAYAN NARKE'.split('').map((ch, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className="preloader-letter inline-block"
+                  style={{ animationDelay: `${120 + i * 45}ms` }}
+                >
+                  {ch === ' ' ? '\u00A0' : ch}
+                </span>
+              ))}
+              <span className="ml-3 self-end mb-1.5 font-serif italic font-normal text-base md:text-xl text-[#D95D24] preloader-letter" style={{ animationDelay: '700ms' }}>
+                edition {new Date().getFullYear()}
+              </span>
+            </div>
             <div className="font-display text-[18vw] md:text-[13vw] font-semibold tracking-tighter leading-none tabular-nums">
               {String(loadPct).padStart(3, '0')}
               <span className="text-[#D95D24]">%</span>

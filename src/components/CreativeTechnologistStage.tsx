@@ -405,9 +405,10 @@ export function CreativeTechnologistStage({
         }
       }
 
-      const cIdx = Math.min(3, Math.floor(smoothStage));
+      if (!Number.isFinite(smoothStage)) smoothStage = 0;
+      const cIdx = Math.max(0, Math.min(3, Math.floor(smoothStage)));
       const cNext = Math.min(3, cIdx + 1);
-      const cFrac = smoothStage - cIdx;
+      const cFrac = Math.max(0, Math.min(1, smoothStage - cIdx));
       const blendedColor = stageColors[cIdx].clone().lerp(stageColors[cNext], cFrac);
       uniforms.uAccentA.value.lerp(blendedColor, ease);
 

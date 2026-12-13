@@ -55,7 +55,7 @@ export function CreativeLabSection() {
           MODE 0{activeIdx + 1} // {active.tag}
         </p>
 
-        <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-[-0.035em] leading-[0.88] text-[#0D0D0C]">
+        <h2 data-split data-velocity className="font-display text-5xl sm:text-7xl lg:text-8xl font-semibold tracking-[-0.035em] leading-[0.88] text-[#0D0D0C]">
           Curiosity{' '}
           <span className="font-serif italic font-normal text-[#D95D24]">
             sandbox.

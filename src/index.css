@@ -64,7 +64,8 @@
 
 .group:hover .text-roll-inner,
 .text-roll:hover .text-roll-inner {
-  transform: translate3d(0, -100%, 0);
+  /* The inner track stacks two copies; move by one copy's height */
+  transform: translate3d(0, -50%, 0);
 }
 
 /* Scroll cue & subtle kinetic motion */
@@ -135,16 +136,133 @@
 /* Editorial clip-path reveal on scroll */
 .reveal-clip {
   opacity: 0;
-  transform: translate3d(0, 32px, 0);
+  transform: translate3d(0, 40px, 0);
+  filter: blur(10px);
   transition:
-    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+    opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
 }
 
 .reveal-clip.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  filter: none;
+}
+
+/* ---------- Kinetic split headings ([data-split]) ---------- */
+[data-split] .kw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Room for descenders and italic overhang inside the mask */
+  padding: 0 0.08em 0.12em 0;
+  margin: 0 -0.08em -0.12em 0;
+}
+
+[data-split] .kw-i {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0) rotate(7deg);
+  transform-origin: 0% 100%;
+  transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 75ms + 80ms);
+  will-change: transform;
+}
+
+[data-split].is-split-in .kw-i {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+/* Hero title rises just as the preloader curtain clears */
+.hero-title.is-split-in .kw-i {
+  transition-duration: 1.4s;
+  transition-delay: calc(var(--i, 0) * 110ms + 420ms);
+}
+
+@keyframes preloaderLetter {
+  0% {
+    transform: translate3d(0, 110%, 0) rotate(8deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.preloader-letter {
+  transform-origin: 0% 100%;
+  animation: preloaderLetter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-velocity] {
+  transform-origin: 0% 50%;
+  will-change: transform;
+}
+
+/* ---------- Liquid cursor ring ---------- */
+.cursor-ring {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  mix-blend-mode: difference;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.cursor-ring[data-mode='hover'] {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cursor-ring[data-mode='label'] {
+  background-color: #D95D24;
+  border-color: #D95D24;
+  mix-blend-mode: normal;
+  box-shadow: 0 10px 40px rgba(217, 93, 36, 0.35);
+}
+
+.cursor-ring[data-mode='stick'] {
+  border-color: rgba(255, 255, 255, 0.85);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.cursor-ring[data-mode='text'] {
+  background-color: #fff;
+  border-color: transparent;
+}
+
+/* ---------- Magnetic buttons ---------- */
+.magnetic > :not(.magnetic-flair) {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magnetic-flair {
+  transition: transform 0.65s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+/* ---------- Live HUD ---------- */
+.hud-rail {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+@keyframes hudBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.hud-blink {
+  animation: hudBlink 1s steps(1) infinite;
+}
+
+/* ---------- Accessible premium focus ---------- */
+:focus-visible {
+  outline: 1.5px solid #D95D24;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 /* Custom minimal scrollbar */
@@ -170,7 +288,271 @@
   .animate-subtle-pulse {
     animation: none !important;
   }
-  .text-roll-inner {
+  .text-roll-inner,
+  [data-split] .kw-i,
+  .reveal-clip,
+  .magnetic-flair {
     transition: none !important;
   }
+  .reveal-clip {
+    filter: none !important;
+  }
+  .hud-blink,
+  .preloader-letter {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   03 // CASE FILES reel — driven by --f (focus 0..1) and
+   --d (signed distance from viewport centre, in viewports)
+   ========================================================= */
+.reel-frame {
+  clip-path: inset(
+    calc((1 - var(--f, 1)) * 9%) calc((1 - var(--f, 1)) * 4%) round 6px
+  );
+}
+
+.reel-img {
+  transform: scale(calc(1.22 - var(--f, 1) * 0.22))
+    translate3d(calc(var(--d, 0) * -7%), 0, 0);
+  filter: grayscale(calc(1 - var(--f, 1))) brightness(calc(0.45 + var(--f, 1) * 0.55));
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reel-frame:hover .reel-img {
+  transform: scale(calc(1.27 - var(--f, 1) * 0.22))
+    translate3d(calc(var(--d, 0) * -7%), 0, 0);
+}
+
+.reel-index {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(234, 232, 227, 0.6);
+  transform: translate3d(calc(var(--d, 0) * 40%), 0, 0);
+}
+
+.reel-story {
+  opacity: calc(0.35 + var(--f, 1) * 0.65);
+}
+
+.reel-act {
+  transform: translate3d(calc((1 - var(--f, 1)) * (50px + var(--a, 0) * 40px)), 0, 0);
+  opacity: calc(var(--f, 1) * 1.6 - var(--a, 0) * 0.2);
+}
+
+@keyframes reelCue {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.reel-cue {
+  animation: reelCue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.classified-noise {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(234, 232, 227, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 70% 30%, rgba(217, 93, 36, 0.14), transparent 55%);
+}
+
+@keyframes redactFlicker {
+  0%, 92%, 100% { opacity: 1; transform: scaleX(1); }
+  94% { opacity: 0.35; transform: scaleX(0.96); }
+  96% { opacity: 0.9; }
+}
+
+.redact {
+  transform-origin: left center;
+  animation: redactFlicker 3.6s steps(1) infinite;
+}
+
+@keyframes caseModalIn {
+  from { opacity: 0; clip-path: inset(48% 0 48% 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+.case-modal {
+  animation: caseModalIn 0.7s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-cue,
+  .redact,
+  .case-modal {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   06 // FIELD NOTES — paper deck on a spotlit desk
+   ========================================================= */
+.field-desk {
+  background:
+    radial-gradient(640px circle at var(--sx, 72%) var(--sy, 50%), rgba(229, 160, 61, 0.1), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(234, 232, 227, 0.018) 0 1px, transparent 1px 120px),
+    #0D0D0C;
+}
+
+.field-note {
+  transform:
+    translate3d(calc(var(--depth, 0) * 16px), calc(var(--depth, 0) * -12px), 0)
+    rotate(calc(var(--tilt, 0deg) * (var(--depth, 0) + 0.45)))
+    scale(calc(1 - var(--depth, 0) * 0.05));
+  filter: brightness(calc(1 - var(--depth, 0) * 0.16));
+  transition:
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.8s ease,
+    opacity 0.6s ease;
+  will-change: transform;
+}
+
+.field-note-paper {
+  position: relative;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(27, 26, 24, 0.07) 27px 28px),
+    linear-gradient(160deg, #F3EDE2 0%, #E7DECF 100%);
+  box-shadow:
+    0 40px 80px -20px rgba(0, 0, 0, 0.75),
+    0 2px 0 rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(27, 26, 24, 0.06);
+}
+
+.field-note.is-top .field-note-paper {
+  box-shadow:
+    0 60px 120px -24px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(229, 160, 61, 0.08),
+    inset 0 0 0 1px rgba(27, 26, 24, 0.06);
+}
+
+.note-art * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: calc(var(--k, 0) * 0.16s + 0.3s);
+}
+
+.field-note.is-top .note-art * {
+  stroke-dashoffset: 0;
+}
+
+.field-stamp {
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform: rotate(var(--stamp-rot, -8deg)) scale(1.7);
+  transition:
+    transform 0.35s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.25s ease;
+}
+
+.field-note.is-top .field-stamp {
+  opacity: 0.85;
+  transform: rotate(var(--stamp-rot, -8deg)) scale(1);
+  transition-delay: 1.35s;
+}
+
+@keyframes noteCount {
+  from { transform: translate3d(0, 50%, 0); opacity: 0; filter: blur(6px); }
+  to { transform: translate3d(0, 0, 0); opacity: 1; filter: blur(0); }
+}
+
+.note-count {
+  animation: noteCount 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-art * { stroke-dashoffset: 0 !important; transition: none !important; }
+  .field-stamp { opacity: 0.85 !important; transition: none !important; }
+  .note-count { animation: none !important; }
+}
+
+/* 08 // OPEN CHANNELS — readout tunes in */
+@keyframes tuneIn {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(8px); letter-spacing: 0.08em; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); letter-spacing: normal; }
+}
+
+.tune-in {
+  animation: tuneIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tune-in { animation: none !important; }
+}
+
+/* =========================================================
+   01 // ABOUT — "Scene / Take" viewfinder
+   --o: iris openness · --dev: print development · --t: scene progress
+   ========================================================= */
+.scene-word {
+  font-size: clamp(7rem, 30vw, 30rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(234, 232, 227, 0.14);
+  transform: translate(-50%, -50%) translateX(calc((var(--t, 0) - 0.5) * -14vw))
+    scale(calc(1.18 - var(--o, 0) * 0.18));
+  filter: blur(calc((1 - var(--o, 0)) * 14px));
+}
+
+.scene-img {
+  filter: brightness(calc(1 + (1 - var(--dev, 0)) * 2.4)) contrast(calc(1 - (1 - var(--dev, 0)) * 0.6))
+    saturate(var(--dev, 0)) blur(calc((1 - var(--o, 0)) * 8px));
+  transform: scale(calc(1.14 - var(--t, 0) * 0.12));
+}
+
+.scene-print {
+  transform: rotate(calc(-4deg + var(--t, 0) * 5deg)) translate3d(0, calc((1 - var(--o, 0)) * 50px), 0);
+}
+
+.scene-line {
+  opacity: clamp(0, calc(var(--o, 0) * 1.7 - var(--n, 0) * 0.2), 1);
+  transform: translate3d(0, calc((1 - var(--o, 0)) * (30px + var(--n, 0) * 22px)), 0);
+}
+
+.vf-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(234, 232, 227, 0.5);
+}
+
+.slate-sticks {
+  background: repeating-linear-gradient(-45deg, #EAE8E3 0 16px, #0D0D0C 16px 32px);
+  border: 1px solid rgba(234, 232, 227, 0.5);
+  transform-origin: 0% 100%;
+  transform: rotate(-5deg);
+}
+
+.scene-dot.is-active {
+  background-color: #D95D24;
+  border-color: #D95D24;
+  color: #0D0D0C;
+  font-weight: 600;
+}
+
+/* =========================================================
+   03 // CASE FILES — "The Tunnel" (CSS 3D depth flythrough)
+   ========================================================= */
+.tunnel-item {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.tunnel-numeral {
+  font-size: clamp(9rem, 32vw, 30rem);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent, #D95D24);
+}
+
+.tunnel-door {
+  background:
+    radial-gradient(circle at 50% 60%, rgba(217, 93, 36, 0.28), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(234, 232, 227, 0.04) 0 1px, transparent 1px 4px),
+    #0B0A09;
+  box-shadow:
+    0 0 80px rgba(217, 93, 36, 0.35),
+    inset 0 0 60px rgba(217, 93, 36, 0.18);
+}
+
+.tunnel-mark.is-active {
+  color: #D95D24;
 }

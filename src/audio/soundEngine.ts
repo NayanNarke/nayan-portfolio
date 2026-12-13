@@ -303,6 +303,53 @@ class SoundEngine {
     hi.stop(now + 0.055);
   }
 
+  /** Glassy debris burst: band-passed noise sweep over a sub-bass thump. */
+  public playShatter(intensity = 1) {
+    if (!this.enabled || !this.unlocked || !this.ctx || !this.masterGain) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const amp = Math.min(1.3, Math.max(0.3, intensity));
+
+    const len = Math.floor(ctx.sampleRate * 0.6);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      // Crackly, decaying noise
+      const decay = Math.pow(1 - i / len, 2.6);
+      data[i] = (Math.random() * 2 - 1) * decay * (Math.random() < 0.12 ? 1 : 0.35);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(5200, now);
+    bp.frequency.exponentialRampToValueAtTime(700, now + 0.5);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.linearRampToValueAtTime(0.09 * amp, now + 0.006);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(this.masterGain);
+    if (this.convolver) ng.connect(this.convolver);
+    noise.start(now);
+    noise.stop(now + 0.6);
+
+    const boom = ctx.createOscillator();
+    const bg = ctx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(120, now);
+    boom.frequency.exponentialRampToValueAtTime(38, now + 0.25);
+    bg.gain.setValueAtTime(0.0001, now);
+    bg.gain.linearRampToValueAtTime(0.16 * amp, now + 0.008);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+    boom.connect(bg);
+    bg.connect(this.masterGain);
+    boom.start(now);
+    boom.stop(now + 0.32);
+  }
+
   public playThreadPluck(intensity = 1, isHover = false) {
     if (!this.enabled || !this.unlocked || !this.ctx || !this.masterGain) return;
     const nowMs = performance.now();

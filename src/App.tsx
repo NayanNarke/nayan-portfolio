@@ -1,11 +1,13 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { CustomCursor } from './components/CustomCursor';
+import { LiveHud } from './components/LiveHud';
 import { Footer } from './components/Footer';
 import { Navbar, type AppRoute } from './components/Navbar';
 import { ScrollSequenceHero } from './components/ScrollSequenceHero';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { scrollToTarget, useLenisScroll } from './hooks/useLenisScroll';
 import { useRevealOnScroll } from './hooks/useRevealOnScroll';
+import { useKineticMotion } from './motion/useKineticMotion';
 
 // Lazy-load below-the-fold WebGL & interactive sections so Three.js (~535 KB) does not block initial Hero paint
 const IdentityHorizontal = lazy(() =>
@@ -69,6 +71,7 @@ export function App() {
 
   useLenisScroll();
   useRevealOnScroll();
+  useKineticMotion();
 
   // Enforce HTTPS in production environments
   useEffect(() => {
@@ -109,6 +112,7 @@ export function App() {
       <CustomCursor />
       <div className="pointer-events-none fixed inset-0 z-[80] film-grain" />
       <Navbar route={route} onNavigate={navigate} />
+      {route === '/' && <LiveHud />}
 
       {route === '/' && (
         <>

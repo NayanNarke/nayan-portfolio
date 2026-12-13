@@ -239,7 +239,9 @@ export function NotFoundPage({ onNavigate }: { onNavigate: (path: '/') => void }
           <MagneticButton
             onClick={() => onNavigate('/')}
             cursorLabel="HOME"
-            className="px-7 py-3.5 rounded-full bg-[#D95D24] hover:bg-[#EAE8E3] text-[#EAE8E3] hover:text-[#0D0D0C] font-mono text-xs font-semibold uppercase tracking-[0.18em] gap-2 transition-colors"
+            flair
+            flairColor="#EAE8E3"
+            className="px-7 py-3.5 rounded-full bg-[#D95D24] text-[#EAE8E3] hover:text-[#0D0D0C] font-mono text-xs font-semibold uppercase tracking-[0.18em] gap-2 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return Home</span>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Eye, Mail } from 'lucide-react';
+import { ShatterWordmark } from './ShatterWordmark';
 import { soundEngine } from '../audio/soundEngine';
 import { scrollToTarget } from '../hooks/useLenisScroll';
 import type { AppRoute } from './Navbar';
@@ -254,6 +255,11 @@ export function Footer({ route, onNavigate, onOpenCookieSettings }: FooterProps)
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Signature: destructible particle wordmark */}
+      <div className="mt-16 md:mt-20 -mx-6 md:-mx-14 px-2 md:px-6 lg:px-12">
+        <ShatterWordmark />
       </div>
     </footer>
   );

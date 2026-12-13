@@ -213,7 +213,7 @@ export function ContactSection() {
               07 // LET&apos;S CREATE SOMETHING
             </p>
 
-            <h2 className="font-display text-4xl sm:text-7xl xl:text-[5.8rem] font-semibold tracking-[-0.035em] leading-[0.88] text-[#0D0D0C]">
+            <h2 data-split data-velocity className="font-display text-4xl sm:text-7xl xl:text-[5.8rem] font-semibold tracking-[-0.035em] leading-[0.88] text-[#0D0D0C]">
               Turn an idea into{' '}
               <span className="font-serif italic font-normal text-[#B94612]">
                 something real.
@@ -456,8 +456,9 @@ export function ContactSection() {
               <MagneticButton
                 type="submit"
                 strength={0.42}
+                flair
                 cursorLabel={submitting ? 'SENDING' : 'SEND'}
-                className="group w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-[#0D0D0C] text-[#EAE8E3] hover:bg-[#D95D24] flex-col gap-2 font-mono text-xs uppercase tracking-[0.2em] shadow-[0_20px_50px_rgba(13,13,12,0.22)] transition-colors duration-300"
+                className="group w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-[#0D0D0C] text-[#EAE8E3] flex-col gap-2 font-mono text-xs uppercase tracking-[0.2em] shadow-[0_20px_50px_rgba(13,13,12,0.22)] transition-colors duration-300"
               >
                 <Send className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
                 <span>{submitting ? 'Sending...' : 'Send Signal'}</span>

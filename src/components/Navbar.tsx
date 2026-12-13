@@ -128,6 +128,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
             <li key={item.href}>
               <button
                 type="button"
+                data-stick
                 onClick={() => handleNavClick(item.href)}
                 className={`group px-3 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
                   isLight
@@ -150,7 +151,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
           <button
             type="button"
             onClick={() => soundEngine.toggle()}
-            data-cursor={audioActive ? 'MUTE' : 'AUDIO'}
+            data-stick
             aria-label={audioActive ? 'Mute portfolio soundscape' : 'Enable portfolio soundscape'}
             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
               isLight
@@ -198,10 +199,11 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
               handleNavClick('#contact');
             }}
             cursorLabel="TALK"
+            flair
             className={`group gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition-colors duration-300 ${
               isLight
-                ? 'bg-[#0D0D0C] text-[#EAE8E3] hover:bg-[#D95D24]'
-                : 'bg-[#EAE8E3] text-[#0D0D0C] hover:bg-[#D95D24] hover:text-[#EAE8E3]'
+                ? 'bg-[#0D0D0C] text-[#EAE8E3]'
+                : 'bg-[#EAE8E3] text-[#0D0D0C] hover:text-[#EAE8E3]'
             }`}
           >
             <span className="hidden sm:inline">Start Project</span>
